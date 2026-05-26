@@ -45,6 +45,14 @@ def test_config_from_file_toml():
     common_object_test(app)
 
 
+def test_config_from_toml():
+    pytest.importorskip("tomllib", reason="tomllib added in 3.11")
+    app = flask.Flask(__name__)
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    app.config.from_toml(os.path.join(current_dir, "static", "config.toml"))
+    common_object_test(app)
+
+
 def test_from_prefixed_env(monkeypatch):
     monkeypatch.setenv("FLASK_STRING", "value")
     monkeypatch.setenv("FLASK_BOOL", "true")
