@@ -301,6 +301,49 @@ class Config(dict):  # type: ignore[type-arg]
 
         return self.from_mapping(obj)
 
+    def from_toml(
+        self,
+        filename: str | os.PathLike[str],
+        *,
+        silent: bool = False,
+        encoding: str | None = None,
+    ) -> bool:
+        """Update the values in the config from a TOML file using the
+        standard library ``tomllib`` module.
+
+        If ``encoding`` is provided, the file will be opened in text mode with
+        that encoding and parsed using :func:`tomllib.loads`. Otherwise, the
+        file will be opened in binary mode and parsed using :func:`tomllib.load`.
+
+        The loaded data is passed to :meth:`from_mapping`.
+
+        :param filename: The path to the TOML file. This can be an absolute
+            path or relative to the config root path.
+        :param silent: Ignore the file if it doesn't exist.
+        :param encoding: If provided, open the file in text mode using this
+            encoding and parse using ``tomllib.loads``.
+        :return: ``True`` if the file was loaded successfully.
+        """
+        import tomllib  # Python 3.11+
+
+        filename = os.path.join(self.root_path, filename)
+
+        try:
+            if encoding is None:
+                with open(filename, "rb") as f:
+                    obj = tomllib.load(f)
+            else:
+                with open(filename, "r", encoding=encoding) as f:
+                    obj = tomllib.loads(f.read())
+        except OSError as e:
+            if silent and e.errno in (errno.ENOENT, errno.EISDIR):
+                return False
+
+            e.strerror = f"Unable to load configuration file ({e.strerror})"
+            raise
+
+        return self.from_mapping(obj)
+
     def from_mapping(
         self, mapping: t.Mapping[str, t.Any] | None = None, **kwargs: t.Any
     ) -> bool:
