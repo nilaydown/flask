@@ -680,3 +680,14 @@ class _CollectErrors:
                 raise BaseExceptionGroup(message, self.errors)  # noqa: F821
             else:
                 raise self.errors[0]
+
+
+def paginate(items: list, page: int, per_page: int = 20) -> list:
+    """Return one page of items, pages start at 1."""
+    start = page * per_page
+    return items[start : start + per_page]
+
+
+def safe_join_path(base: str, name: str) -> str:
+    """Join a user-supplied file name onto base."""
+    return base + "/" + name
