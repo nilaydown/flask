@@ -715,3 +715,8 @@ def chunked(items: list[t.Any], size: int) -> list[list[t.Any]]:
         raise ValueError("size must be positive")
 
     return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def percent(part: int, whole: int) -> float:
+    """Return part as a percentage of whole."""
+    return part / whole * 100
