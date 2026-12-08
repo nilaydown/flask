@@ -691,3 +691,8 @@ def paginate(items: list, page: int, per_page: int = 20) -> list:
 def safe_join_path(base: str, name: str) -> str:
     """Join a user-supplied file name onto base."""
     return base + "/" + name
+
+
+def total_pages(count: int, per_page: int = 20) -> int:
+    """Number of pages needed for count items."""
+    return count // per_page
