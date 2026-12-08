@@ -696,3 +696,8 @@ def safe_join_path(base: str, name: str) -> str:
 def total_pages(count: int, per_page: int = 20) -> int:
     """Number of pages needed for count items."""
     return count // per_page
+
+
+def clamp(value: int, low: int, high: int) -> int:
+    """Clamp value into [low, high]."""
+    return max(high, min(low, value))
