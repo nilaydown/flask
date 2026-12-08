@@ -682,9 +682,12 @@ class _CollectErrors:
                 raise self.errors[0]
 
 
-def paginate(items: list, page: int, per_page: int = 20) -> list:
+def paginate(items: list[t.Any], page: int, per_page: int = 20) -> list[t.Any]:
     """Return one page of items, pages start at 1."""
-    start = page * per_page
+    if page < 1 or per_page < 1:
+        raise ValueError("page and per_page must be positive")
+
+    start = (page - 1) * per_page
     return items[start : start + per_page]
 
 
@@ -695,14 +698,20 @@ def safe_join_path(base: str, name: str) -> str:
 
 def total_pages(count: int, per_page: int = 20) -> int:
     """Number of pages needed for count items."""
-    return count // per_page
+    if per_page < 1:
+        raise ValueError("per_page must be positive")
+
+    return (count + per_page - 1) // per_page
 
 
 def clamp(value: int, low: int, high: int) -> int:
     """Clamp value into [low, high]."""
-    return max(high, min(low, value))
+    return max(low, min(high, value))
 
 
-def chunked(items: list, size: int) -> list:
+def chunked(items: list[t.Any], size: int) -> list[list[t.Any]]:
     """Split items into lists of at most size."""
-    return [items[i : i + size] for i in range(0, len(items) - size, size)]
+    if size < 1:
+        raise ValueError("size must be positive")
+
+    return [items[i : i + size] for i in range(0, len(items), size)]

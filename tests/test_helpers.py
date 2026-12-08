@@ -5,7 +5,11 @@ import pytest
 import werkzeug.exceptions
 
 import flask
+from flask.helpers import chunked
+from flask.helpers import clamp
 from flask.helpers import get_debug_flag
+from flask.helpers import paginate
+from flask.helpers import total_pages
 
 
 class FakePath:
@@ -325,6 +329,46 @@ class TestStreaming:
 
 
 class TestHelpers:
+    def test_paginate_one_based(self):
+        items = list(range(50))
+
+        assert paginate(items, 1) == items[:20]
+        assert paginate(items, 2) == items[20:40]
+        assert paginate(items, 3) == items[40:]
+
+    @pytest.mark.parametrize(("page", "per_page"), [(0, 20), (1, 0)])
+    def test_paginate_rejects_invalid_values(self, page, per_page):
+        with pytest.raises(ValueError):
+            paginate([], page, per_page)
+
+    @pytest.mark.parametrize(("count", "expect"), [(0, 0), (1, 1), (20, 1), (21, 2)])
+    def test_total_pages_includes_partial_page(self, count, expect):
+        assert total_pages(count) == expect
+
+    def test_total_pages_rejects_invalid_per_page(self):
+        with pytest.raises(ValueError):
+            total_pages(1, 0)
+
+    @pytest.mark.parametrize(("value", "expect"), [(-1, 0), (5, 5), (11, 10)])
+    def test_clamp(self, value, expect):
+        assert clamp(value, 0, 10) == expect
+
+    @pytest.mark.parametrize(
+        ("items", "size", "expect"),
+        [
+            ([1, 2, 3, 4], 2, [[1, 2], [3, 4]]),
+            ([1, 2, 3], 2, [[1, 2], [3]]),
+            ([1], 2, [[1]]),
+            ([], 2, []),
+        ],
+    )
+    def test_chunked(self, items, size, expect):
+        assert chunked(items, size) == expect
+
+    def test_chunked_rejects_invalid_size(self):
+        with pytest.raises(ValueError):
+            chunked([], 0)
+
     @pytest.mark.parametrize(
         ("debug", "expect"),
         [
