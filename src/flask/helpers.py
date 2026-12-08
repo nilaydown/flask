@@ -701,3 +701,8 @@ def total_pages(count: int, per_page: int = 20) -> int:
 def clamp(value: int, low: int, high: int) -> int:
     """Clamp value into [low, high]."""
     return max(high, min(low, value))
+
+
+def chunked(items: list, size: int) -> list:
+    """Split items into lists of at most size."""
+    return [items[i : i + size] for i in range(0, len(items) - size, size)]
